@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e1013">
+<title>慕永康 · 作品演示</title>
+<meta name="description" content="慕永康的 Unity / VR / AR 项目演示：VR 教室交互系统、文化遗迹数字博物馆、漓江保卫战 AR 桌游。">
+<style>
+  :root {
+    --bg: #0e1013;
+    --panel: #15181c;
+    --text: #f2eee6;
+    --muted: #a7a198;
+    --line: rgba(255, 255, 255, .11);
+    --accent: #d9a45b;
+    --accent-soft: rgba(217, 164, 91, .14);
+    --radius: 14px;
+    --max: 1120px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(900px 520px at 88% -8%, rgba(217, 164, 91, .16), transparent 62%),
+      radial-gradient(700px 480px at -10% 28%, rgba(84, 111, 138, .12), transparent 68%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  a { color: inherit; }
+  .wrap { width: min(100% - 40px, var(--max)); margin: 0 auto; }
+  .masthead { padding: 44px 0 34px; }
+  .topline {
+    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    color: var(--muted); font-size: 13px; letter-spacing: .13em;
+  }
+  .topline .name { color: var(--text); font-weight: 600; letter-spacing: .18em; }
+  .topline .role { color: var(--accent); }
+  h1 {
+    margin: 26px 0 12px;
+    font-family: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+    font-size: clamp(42px, 7vw, 76px);
+    font-weight: 700; line-height: 1.08; letter-spacing: .06em;
+  }
+  .lede { margin: 0; color: var(--muted); font-size: 15px; }
+  .lede b { color: var(--text); font-weight: 500; }
+  .rule { height: 1px; background: var(--line); margin-top: 30px; }
+
+  main { padding-bottom: 20px; }
+  .project {
+    display: grid;
+    grid-template-columns: minmax(230px, 300px) minmax(0, 1fr);
+    gap: clamp(22px, 4vw, 48px);
+    align-items: center;
+    padding: 46px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .num {
+    display: flex; align-items: center; gap: 10px;
+    color: var(--accent); font-size: 12px; font-weight: 600; letter-spacing: .22em;
+  }
+  .num::before { content: ""; width: 24px; height: 1px; background: var(--accent); opacity: .8; }
+  h2 {
+    margin: 12px 0 14px;
+    font-size: clamp(23px, 2.6vw, 31px);
+    font-weight: 650; line-height: 1.25; letter-spacing: .01em;
+  }
+  .tags { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 15px; padding: 0; list-style: none; }
+  .tags li {
+    padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px;
+    color: var(--muted); font-size: 11.5px; letter-spacing: .03em;
+  }
+  .desc { margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.75; }
+  .meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; font-size: 12.5px; color: var(--muted); }
+  .duration { display: inline-flex; align-items: center; gap: 6px; }
+  .duration svg { width: 13px; height: 13px; opacity: .8; }
+  .dl {
+    color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(217, 164, 91, .35);
+    padding-bottom: 1px; transition: border-color .2s, color .2s;
+  }
+  .dl:hover { color: #f0c481; border-color: #f0c481; }
+
+  .player {
+    position: relative; overflow: hidden; background: #000;
+    border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: 0 24px 60px -30px rgba(0, 0, 0, .85);
+    transition: border-color .25s ease;
+  }
+  .player:hover { border-color: rgba(217, 164, 91, .38); }
+  .player.vr { aspect-ratio: 1920 / 934; }
+  .player.museum { aspect-ratio: 1728 / 1080; }
+  .player.lijiang { aspect-ratio: 1920 / 1080; }
+  .player video { display: block; width: 100%; height: 100%; background: #000; }
+  .play-btn {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    display: grid; place-items: center;
+    width: 68px; height: 68px; padding: 0; cursor: pointer;
+    color: #fff; background: rgba(14, 16, 19, .58);
+    border: 1px solid rgba(255, 255, 255, .48); border-radius: 50%;
+    -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px);
+    transition: opacity .25s ease, transform .25s ease, background .25s ease;
+  }
+  .play-btn[hidden] { display: none; }
+  .play-btn:hover { background: rgba(217, 164, 91, .85); border-color: rgba(255, 255, 255, .75); transform: translate(-50%, -50%) scale(1.07); }
+  .play-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .play-btn svg { width: 24px; height: 24px; margin-left: 3px; fill: currentColor; }
+  .player.is-playing .play-btn { opacity: 0; pointer-events: none; }
+
+  footer { padding: 28px 0 40px; color: var(--muted); font-size: 12px; letter-spacing: .06em; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  @media (max-width: 820px) {
+    .wrap { width: min(100% - 32px, var(--max)); }
+    .masthead { padding: 32px 0 26px; }
+    .project { grid-template-columns: 1fr; gap: 20px; padding: 34px 0; }
+    .player { order: 2; }
+    .copy { order: 1; }
+    .desc { margin-bottom: 6px; }
+    .meta-row { margin-top: 4px; }
+    .play-btn { width: 58px; height: 58px; }
+    .play-btn svg { width: 20px; height: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<header class="masthead wrap">
+  <div class="topline">
+    <span class="name">慕永康</span>
+    <span class="role">UNITY · VR · AR</span>
+  </div>
+  <h1>作品演示</h1>
+  <p class="lede"><b>三个项目</b> · 约 9 分钟 · 点击播放，支持全屏</p>
+  <div class="rule"></div>
+</header>
+
+<main class="wrap">
+  <article class="project">
+    <div class="copy">
+      <div class="num">01</div>
+      <h2>VR 教室交互系统</h2>
+      <ul class="tags">
+        <li>Unity</li><li>URP</li><li>XR Interaction Toolkit</li>
+      </ul>
+      <p class="desc">面向 VR 课堂的交互演示：顺序放置引导、纸团物理抓取与投掷、空间目标箭头指示，以及 URP 实时光照调试。</p>
+      <div class="meta-row">
+        <span class="duration"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>03:04</span>
+        <a class="dl" href="videos/vr-classroom.mp4" download>下载视频</a>
+      </div>
+    </div>
+    <div class="player vr">
+      <video controls playsinline webkit-playsinline preload="metadata" poster="img/vr.jpg">
+        <source src="videos/vr-classroom.mp4" type="video/mp4">
+        当前浏览器无法播放视频，请<a href="videos/vr-classroom.mp4">下载观看</a>。
+      </video>
+      <button class="play-btn" type="button" aria-label="播放「VR 教室交互系统」" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+    </div>
+  </article>
+
+  <article class="project">
+    <div class="copy">
+      <div class="num">02</div>
+      <h2>文化遗迹数字博物馆</h2>
+      <ul class="tags">
+        <li>Unity3D</li><li>3D 交互</li><li>解谜系统</li>
+      </ul>
+      <p class="desc">沉浸式 3D 虚拟博物馆：第三人称展厅探索、22 件文物鉴赏、拼图解谜，以及黑屏过渡的展厅传送。</p>
+      <div class="meta-row">
+        <span class="duration"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>03:54</span>
+        <a class="dl" href="videos/museum.mp4" download>下载视频</a>
+      </div>
+    </div>
+    <div class="player museum">
+      <video controls playsinline webkit-playsinline preload="metadata" poster="img/museum.jpg">
+        <source src="videos/museum.mp4" type="video/mp4">
+        当前浏览器无法播放视频，请<a href="videos/museum.mp4">下载观看</a>。
+      </video>
+      <button class="play-btn" type="button" aria-label="播放「文化遗迹数字博物馆」" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+    </div>
+  </article>
+
+  <article class="project">
+    <div class="copy">
+      <div class="num">03</div>
+      <h2>漓江保卫战 · AR 桌游</h2>
+      <ul class="tags">
+        <li>Unity 6</li><li>URP</li><li>Vuforia</li>
+      </ul>
+      <p class="desc">桂林山水主题的四关 AR 桌游：实体棋盘与卡牌识别、选卡布防、波次战斗与技能释放，将虚拟沙盘叠加到真实桌面。</p>
+      <div class="meta-row">
+        <span class="duration"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>02:02</span>
+        <a class="dl" href="videos/lijiang.mp4" download>下载视频</a>
+      </div>
+    </div>
+    <div class="player lijiang">
+      <video controls playsinline webkit-playsinline preload="metadata" poster="img/lijiang.jpg">
+        <source src="videos/lijiang.mp4" type="video/mp4">
+        当前浏览器无法播放视频，请<a href="videos/lijiang.mp4">下载观看</a>。
+      </video>
+      <button class="play-btn" type="button" aria-label="播放「漓江保卫战 · AR 桌游」" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+    </div>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>慕永康 · 作品演示</span>
+    <span>Unity / VR / AR</span>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.player').forEach(function (player) {
+    var video = player.querySelector('video');
+    var button = player.querySelector('.play-btn');
+    if (!video || !button) return;
+    button.hidden = false;
+    button.addEventListener('click', function () {
+      video.play();
+    });
+    video.addEventListener('play', function () {
+      player.classList.add('is-playing');
+      document.querySelectorAll('video').forEach(function (other) {
+        if (other !== video) other.pause();
+      });
+    });
+  });
+</script>
+</body>
+</html>
